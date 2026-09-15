@@ -1,19 +1,21 @@
 import React from 'react';
-import PropTypes from 'prop-types';
+import NoteListItem from './NoteListItem';
 
-export default function NoteListPage({text}){
-    
+export default function NoteListPage(){
+    function handleListItemClick(id){
+        alert(id + " clicked!");
+    }
+
     return (
         <div className="page">
             <div className="noteList">
-                <div className="noteListItem">
-                    <p>{text}</p>
-                </div>
+                <NoteListItem
+                    id="123"
+                    text="Taking notes is very important!"
+                    dateTimeText="1/25/2020 5:00pm"
+                    onClick={handleListItemClick}
+                />
             </div>
         </div>
     )
-}
-
-NoteListPage.propTypes = {
-    text: PropTypes.string.isRequired
 }

@@ -16,7 +16,7 @@ const Tab1: React.FC = () => {
             <IonTitle size="large">Tab 1</IonTitle>
           </IonToolbar>
         </IonHeader>
-        <NoteListPage text="React is fun!"/>
+        <NoteListPage />
       </IonContent>
     </IonPage>
   );
