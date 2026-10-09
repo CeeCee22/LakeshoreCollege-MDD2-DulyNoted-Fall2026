@@ -4,8 +4,18 @@ import { useNavigate } from 'react-router-dom';
 import { useNoteContext } from '../context/NoteContext';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
+import ReactMarkdown from 'react-markdown';
 
 dayjs.extend(relativeTime);
+function formatDate(date: Date) {
+    const oneWeekAgo = dayjs().subtract(7, 'day');
+
+    if (dayjs(date).isBefore(oneWeekAgo)) {
+        return dayjs(date).format('h:m a on M/D/YYYY');
+    } else {
+        return dayjs(date).fromNow();
+    }
+}
 
 export default function NoteListItem(props: {id: string, text: string, createdAt: Date, onClick?: () => void}){
     const { id, text, createdAt } = props;
@@ -22,8 +32,8 @@ export default function NoteListItem(props: {id: string, text: string, createdAt
 
     return(
         <div className="noteListItem" onClick={handleItemClick}>
-            <p>{truncatedText}</p>
-            <p>{dayjs(createdAt).fromNow()}</p>
+            <ReactMarkdown>{truncatedText}</ReactMarkdown>
+            <p>{formatDate(createdAt)}</p>
         </div>
     );
 }
