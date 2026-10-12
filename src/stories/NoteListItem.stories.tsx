@@ -54,3 +54,13 @@ export const EmptyText = {
         createdAt: new Date('2026-01-01T13:00:00'),
     },
 };
+
+export const SpacesOnly = {
+    ...preview,
+    args: {
+        ...preview.args,
+        id: '4',
+        text: '    ',
+        createdAt: new Date('2026-01-01T14:00:00'),
+    },
+};

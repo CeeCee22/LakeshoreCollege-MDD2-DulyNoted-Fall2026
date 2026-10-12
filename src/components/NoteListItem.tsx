@@ -11,7 +11,7 @@ function formatDate(date: Date) {
     const oneWeekAgo = dayjs().subtract(7, 'day');
 
     if (dayjs(date).isBefore(oneWeekAgo)) {
-        return dayjs(date).format('h:m a on M/D/YYYY');
+        return dayjs(date).format('h:mm a on M/D/YYYY');
     } else {
         return dayjs(date).fromNow();
     }
@@ -24,6 +24,10 @@ export default function NoteListItem(props: {id: string, text: string, createdAt
 
     const truncatedText = text.length > 200 ? `${text.substr(0, 200)}...` : text;
 
+    const displayText = text.trim().length === 0 
+        ? 'No note text'
+        : truncatedText;
+
     const handleItemClick = (event: React.MouseEvent) => {
         event.preventDefault();
         setSelectedNote(id, text);
@@ -32,7 +36,7 @@ export default function NoteListItem(props: {id: string, text: string, createdAt
 
     return(
         <div className="noteListItem" onClick={handleItemClick}>
-            <ReactMarkdown>{truncatedText}</ReactMarkdown>
+            <ReactMarkdown>{displayText}</ReactMarkdown>
             <p>{formatDate(createdAt)}</p>
         </div>
     );
