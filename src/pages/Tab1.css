@@ -16,6 +16,36 @@
     background-color: darkslategray;
 }
 
+.buttonGroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.buttonGroup button {
+    background-color: #3880ff;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 2px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.buttonGroup button:hover {
+    background-color: #3171e0;
+}
+
+.permanentDelete{
+    background-color: rgb(190, 33, 33);
+    padding: 5px;
+}
+
+button:hover{
+    background-color: #3171e0;
+}
+
 ion-fab{
     margin-bottom: 60px;
 }

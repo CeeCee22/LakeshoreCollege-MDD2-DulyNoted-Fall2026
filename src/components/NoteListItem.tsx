@@ -3,24 +3,29 @@ import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useNoteContext } from '../context/NoteContext';
 import dayjs from 'dayjs';
+import spanish from 'dayjs/locale/es';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import ReactMarkdown from 'react-markdown';
+import { useTranslation } from 'react-i18next';
 
 dayjs.extend(relativeTime);
-function formatDate(date: Date) {
+dayjs.locale(spanish);
+
+function formatDate(date: Date, language: string) {
     const oneWeekAgo = dayjs().subtract(7, 'day');
 
     if (dayjs(date).isBefore(oneWeekAgo)) {
-        return dayjs(date).format('h:mm a on M/D/YYYY');
+        return dayjs(date).locale(language).format('h:mm a on M/D/YYYY');
     } else {
-        return dayjs(date).fromNow();
+        return dayjs(date).locale(language).fromNow();
     }
 }
 
-export default function NoteListItem(props: {id: string, text: string, createdAt: Date, onClick?: () => void}){
-    const { id, text, createdAt } = props;
+export default function NoteListItem(props: {id: string, text: string, createdAt: Date, onClick?: () => void, onDelete?: () => void}) {
+    const { id, text, createdAt, onDelete } = props;
     const history = useNavigate();
     const { setSelectedNote } = useNoteContext();
+    const { i18n } = useTranslation();
 
     const truncatedText = text.length > 200 ? `${text.substr(0, 200)}...` : text;
 
@@ -37,7 +42,13 @@ export default function NoteListItem(props: {id: string, text: string, createdAt
     return(
         <div className="noteListItem" onClick={handleItemClick}>
             <ReactMarkdown>{displayText}</ReactMarkdown>
-            <p>{formatDate(createdAt)}</p>
+            <p>{formatDate(createdAt, i18n.language || 'en')}</p>
+            {onDelete && (
+                <button className="permanentDelete" onClick={(event) => {
+                    event.stopPropagation();
+                    onDelete();
+                }}>{i18n.t('deletePermanently')}</button>
+             )}
         </div>
     );
 }

@@ -4,6 +4,7 @@ export interface Note {
     id: string;
     text: string;
     createdAt: Date;
+    archived: boolean;
 }
 
 interface NoteContextType {
@@ -11,6 +12,7 @@ interface NoteContextType {
     selectedNoteId: string | null;
     selectedNoteText: string;
     isNewNote: boolean;
+    archiveNote: (id: string) => void;
     setSelectedNote: (id: string, text: string, isNew?: boolean) => void;
     clearNote: () => void;
     addNote: (text: string) => void;
@@ -23,6 +25,7 @@ const NoteContext = createContext<NoteContextType>({
     selectedNoteId: null,
     selectedNoteText: "",
     isNewNote: false,
+    archiveNote: () => { },
     setSelectedNote: () => { },
     clearNote: () => { },
     addNote: () => { },
@@ -49,15 +52,25 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
     }
 
     const addNote = (text: string) => {
+        if(text.trim().length === 0) {
+            return;
+        }
+
         const newNote: Note = {
             id: (notes.length + 1).toString(),
             text,
-            createdAt: new Date()
+            createdAt: new Date(),
+            archived: false
         };
         setNotes([...notes, newNote]);
     }
 
     const updateNote = (id: string, text: string) => {
+        if(text.trim().length === 0) {
+            deleteNote(id);
+            return;
+        }
+
         setNotes((prev) => prev.map(note => note.id === id ? { ...note, text} : note));
     }
 
@@ -66,6 +79,14 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
         if (selectedNoteId === id){
             clearNote();
         }
+    };
+
+    const archiveNote = (id: string) => {
+        setNotes((prev) =>
+            prev.map(note =>
+                note.id === id ? { ...note, archived: true } : note
+            )
+        );
     };
 
     return (
@@ -78,7 +99,8 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
             clearNote,
             addNote,
             updateNote,
-            deleteNote
+            deleteNote,
+            archiveNote
         }}>
             {children}
         </NoteContext.Provider>

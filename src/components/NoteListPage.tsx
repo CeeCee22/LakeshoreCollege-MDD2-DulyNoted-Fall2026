@@ -4,10 +4,13 @@ import { useNoteContext } from '../context/NoteContext';
 import { useNavigate } from 'react-router-dom';
 import { IonFab, IonFabButton, IonIcon, IonContent } from '@ionic/react';
 import { add } from 'ionicons/icons';
+import { useTranslation } from 'react-i18next';
 
 export default function NoteListPage(){
     const { notes, setSelectedNote } = useNoteContext();
+    const activeNotes = notes.filter(note => !note.archived);
     const history = useNavigate();
+    const { t } = useTranslation();
 
     const handleAddNote = () => {
         setSelectedNote("", "", true);
@@ -17,10 +20,10 @@ export default function NoteListPage(){
     return (
         <IonContent fullscreen>
             <div className="noteList">
-                {notes.length === 0 ? (
-                    <p>No notes yet. Click the + button to create one!</p>
+                {activeNotes.length === 0 ? (
+                    <p>{t('noNotesYet')}</p>
                 ) : (
-                    notes.map((note) => (
+                    activeNotes.map(note => (
                         <NoteListItem
                             key={note.id}
                             id={note.id}

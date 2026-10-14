@@ -2,26 +2,33 @@ import React, { useState, useEffect } from 'react';
 import { useNoteContext } from '../context/NoteContext';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router';
+import { IonAlert } from '@ionic/react';
+import { useTranslation } from 'react-i18next';
 
 export default function NoteEditPage(){
-    const { selectedNoteId, selectedNoteText, isNewNote, notes, updateNote, deleteNote, addNote, clearNote } = useNoteContext();
+    const { selectedNoteId, selectedNoteText, isNewNote, notes, updateNote, deleteNote, addNote, clearNote, archiveNote } = useNoteContext();
+    const selectedNote = notes.find(note => note.id === selectedNoteId);
     const [noteText, setNoteText] = useState("");
+    const [deleteAlert, setDeleteAlert] = useState(false);
     const history = useNavigate();
+    const { t } = useTranslation();
 
     useEffect(() => {
+        setDeleteAlert(false);
+
         if(isNewNote){
             setNoteText("");
         }
         else{
             setNoteText(selectedNoteText || "");
         }
-    }, [selectedNoteText, isNewNote]);
+    }, [selectedNoteText, isNewNote, selectedNoteId]);
 
     if(!selectedNoteId && !isNewNote){
         return(
             <div className="noteEditPage">
-                {notes.length === 0 ? <p>No notes available. Click the + button on the list page to add one!</p>
-                    : <p>Select a note from your list to edit.</p>
+                {notes.length === 0 ? <p>{t('noNotes')}</p>
+                    : <p>{t('selectNote')}</p>
                 }
             </div>
         );
@@ -46,22 +53,51 @@ export default function NoteEditPage(){
     };
 
     const handleDelete = () => {
-        if(selectedNoteId) {
-            deleteNote(selectedNoteId);
-        };
+        setDeleteAlert(true);
+    };
+
+    const handleArchive = () => {
+        if(selectedNoteId){
+            archiveNote(selectedNoteId);
+            goBack();
+        }
     };
 
     return (
         <div className="noteEditPage">
             <h2>
-                {isNewNote ? "Add a New Note" : selectedNoteId ? `Now editing Note ${selectedNoteId}` : ""}
+                {isNewNote ? t('addNewNote') : selectedNoteId ? t('nowEditingNote', { id: selectedNoteId }) : ""}
             </h2>
             <textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} />
             <div className="buttonGroup">
-                <button onClick={handleSave}>Save</button>
-                <button onClick={handleCancel}>Cancel</button>
-                {selectedNoteId && !isNewNote && <button onClick={handleDelete}>Delete</button>}
+                <button onClick={handleSave}>{t('save')}</button>
+                <button onClick={handleCancel}>{t('cancel')}</button>
+                {selectedNoteId && !isNewNote && <button onClick={handleDelete}>{t('delete')}</button>}
+                {selectedNoteId && !isNewNote && !selectedNote?.archived && <button onClick={handleArchive}>{t('archive')}</button>}
             </div>
+
+            <IonAlert
+                isOpen={deleteAlert}
+                onDidDismiss={() => setDeleteAlert(false)}
+                header={t('deleteNote')}
+                message={t('deleteConfirm')}
+                buttons={[
+                    {
+                        text: t('no'),
+                        role: 'cancel',
+                        handler: () => setDeleteAlert(false)
+                    },
+                    {
+                        text: t('yes'),
+                        handler: () => {
+                            if (selectedNoteId) {
+                                deleteNote(selectedNoteId);
+                                goBack();
+                            }
+                        },
+                    },
+                ]}
+            />
         </div>
     );
 }
