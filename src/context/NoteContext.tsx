@@ -6,6 +6,7 @@ export interface Note {
     id: string;
     text: string;
     createdAt: Date;
+    updatedAt?: Date;
     archived: boolean;
 }
 
@@ -20,6 +21,8 @@ interface NoteContextType {
     addNote: (text: string) => void;
     updateNote: (id: string, text: string) => void;
     deleteNote: (id: string) => void;
+    shareNote: (note: Note) => void;
+    shareAllNotes: () => void;
 }
 
 const NoteContext = createContext<NoteContextType>({
@@ -27,6 +30,8 @@ const NoteContext = createContext<NoteContextType>({
     selectedNoteId: null,
     selectedNoteText: "",
     isNewNote: false,
+    shareNote: () => { },
+    shareAllNotes: () => { },
     archiveNote: () => { },
     setSelectedNote: () => { },
     clearNote: () => { },
@@ -56,6 +61,7 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
                                 id
                                 text
                                 createdAt
+                                updatedAt
                                 archived}}`
 
                     })
@@ -69,7 +75,8 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
 
                 setNotes(result.data.notes.map((note: Note) => ({
                     ...note,
-                    createdAt: new Date(note.createdAt)
+                    createdAt: new Date(note.createdAt),
+                    updateAt: note.updatedAt ? new Date(note.updatedAt): undefined
                 })));
             }catch (error){
                 console.error("Error fetching notes:", error);
@@ -109,6 +116,7 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
                                 id
                                 text
                                 createdAt
+                                updatedAt
                                 archived}}`,
                     variables: {
                         note: {
@@ -127,7 +135,10 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
 
             const newNote: Note = {
                 ...result.data.createNote,
-                createdAt: new Date(result.data.createNote.createdAt)
+                createdAt: new Date(result.data.createNote.createdAt),
+                updatedAt: result.data.createNote.updatedAt 
+                    ? new Date(result.data.createNote.updatedAt)
+                    : undefined
             };
 
             setNotes((prev) => [...prev, newNote]);
@@ -156,6 +167,7 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
                                 id
                                 text
                                 createdAt
+                                updatedAt
                                 archived}}`,
                     variables: {
                         id,
@@ -174,7 +186,10 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
 
             const updatedNote: Note = {
                 ...result.data.updateNote,
-                createdAt: new Date(result.data.updateNote.createdAt)
+                createdAt: new Date(result.data.updateNote.createdAt),
+                updatedAt: result.data.updateNote.updatedAt
+                    ? new Date(result.data.updateNote.updatedAt)
+                    : undefined
             };
 
             setNotes((prev) => prev.map((note) => note.id === id ? updatedNote : note));
@@ -234,6 +249,7 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
                             id
                             text
                             createdAt
+                            updatedAt
                             archived}}`,
                     variables: {
                         id, 
@@ -252,7 +268,10 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
 
             const archivedNote: Note = {
                 ...result.data.updateNote,
-                createdAt: new Date(result.data.updateNote.createdAt)
+                createdAt: new Date(result.data.updateNote.createdAt),
+                updatedAt: result.data.updateNote.updatedAt
+                    ? new Date(result.data.updateNote.updatedAt)
+                    : undefined
             };
 
             setNotes((prev) => prev.map((note) => note.id === id ? archivedNote : note));
@@ -260,6 +279,39 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
             console.error("Error archiving note:", error);
         }
 
+    };
+
+    const shareNote = async (note: Note) => {
+        try{
+            if(navigator.share){
+                await navigator.share({
+                    title: "Duly Noted",
+                    text: note.text
+                });
+            }else{
+                console.log("Sharing is not supported on this device.");
+            }
+        }catch (error){
+            console.error("Error sharing note:", error);
+        }
+    };
+
+    const shareAllNotes = async () => {
+        const activeNotes = notes.filter(note => !note.archived);
+        const allNotesText = activeNotes.map(note => note.text).join("\n\n");
+
+        try{
+            if(navigator.share){
+                await navigator.share({
+                    title: "Duly Notes - All Notes",
+                    text: allNotesText
+                });
+            }else{
+                console.log("Sharing is not supported on this device.");
+            }
+        }catch (error){
+            console.error("Error sharing notes:", error);
+        }
     };
 
     return (
@@ -273,7 +325,9 @@ export const NoteProvider: React.FC<{ children: React.ReactNode}> = ({ children 
             addNote,
             updateNote,
             deleteNote,
-            archiveNote
+            archiveNote,
+            shareNote, 
+            shareAllNotes
         }}>
             {children}
         </NoteContext.Provider>

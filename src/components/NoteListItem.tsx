@@ -21,8 +21,8 @@ function formatDate(date: Date, language: string) {
     }
 }
 
-export default function NoteListItem(props: {id: string, text: string, createdAt: Date, onClick?: () => void, onDelete?: () => void}) {
-    const { id, text, createdAt, onDelete } = props;
+export default function NoteListItem(props: {id: string, text: string, createdAt: Date, updatedAt?: Date,onClick?: () => void, onDelete?: () => void}) {
+    const { id, text, createdAt, updatedAt,onDelete } = props;
     const history = useNavigate();
     const { setSelectedNote } = useNoteContext();
     const { i18n } = useTranslation();
@@ -42,7 +42,7 @@ export default function NoteListItem(props: {id: string, text: string, createdAt
     return(
         <div className="noteListItem" onClick={handleItemClick}>
             <ReactMarkdown>{displayText}</ReactMarkdown>
-            <p>{formatDate(createdAt, i18n.language || 'en')}</p>
+            <p>{formatDate(updatedAt || createdAt, i18n.language || 'en')}</p>
             {onDelete && (
                 <button className="permanentDelete" onClick={(event) => {
                     event.stopPropagation();

@@ -6,7 +6,7 @@ import { IonAlert } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
 
 export default function NoteEditPage(){
-    const { selectedNoteId, selectedNoteText, isNewNote, notes, updateNote, deleteNote, addNote, clearNote, archiveNote } = useNoteContext();
+    const { selectedNoteId, selectedNoteText, isNewNote, notes, updateNote, deleteNote, addNote, clearNote, archiveNote, shareNote } = useNoteContext();
     const selectedNote = notes.find(note => note.id === selectedNoteId);
     const [noteText, setNoteText] = useState("");
     const [deleteAlert, setDeleteAlert] = useState(false);
@@ -72,6 +72,9 @@ export default function NoteEditPage(){
             <div className="buttonGroup">
                 <button onClick={handleSave}>{t('save')}</button>
                 <button onClick={handleCancel}>{t('cancel')}</button>
+                {selectedNote && (
+                    <button onClick={() => shareNote(selectedNote)}>Share</button>
+                )}
                 {selectedNoteId && !isNewNote && <button onClick={handleDelete}>{t('delete')}</button>}
                 {selectedNoteId && !isNewNote && !selectedNote?.archived && <button onClick={handleArchive}>{t('archive')}</button>}
             </div>
