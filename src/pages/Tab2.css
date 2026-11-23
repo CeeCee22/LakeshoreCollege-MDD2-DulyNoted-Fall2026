@@ -6,3 +6,35 @@
     margin: 2px;
     padding: 2px;
 }
+
+.noteEditPage textarea{
+    width: 95%;
+    height: 55vh;
+    padding: 10px;
+    box-sizing: border-box;
+    resize: none;
+    background-color: #292238;
+    color: #ffffff;
+    border: 1px solid #8b5cf6;
+}
+
+.noteEditPage .buttonGroup button{
+    background-color: #8b5cf6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.noteEditPage .buttonGroup{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.noteEditPage .buttonGroup button:hover{
+    background-color: #7a51d8;
+}

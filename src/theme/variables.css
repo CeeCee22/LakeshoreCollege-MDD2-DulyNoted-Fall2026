@@ -1,2 +1,13 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+:root{
+    --ion-color-primary: #8b5cf6;
+    --ion-color-primary-rgb: 139, 92, 246;
+    --ion-color-primary-contrast: #ffffff;
+    --ion-color-primary-contrast-rgb: 255, 255, 255;
+    --ion-color-primary-shade: #7a51d8;
+    --ion-color-primary-tint: #976cf7;
+}
+
+body{
+    --ion-background-color: #0e0b14;
+    --ion-text-color: #ffffff;
+}
